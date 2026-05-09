@@ -24,7 +24,7 @@ A real-time chat application backend built with Node.js, Express.js, and Socket.
 - **Environment:** dotenv
 - **Development:** Nodemon
 
-## Prerequisites
+## Prerequisitess
 
 Before running this project, make sure you have:
 
