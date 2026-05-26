@@ -2,7 +2,7 @@
 
 const Chat = require('../models/Chats');
 
-// Room/Chat create karo
+// Room/Chat create
 exports.createRoom = async ({ roomId, users, isGroup = false, groupName = null, groupImage = null }) => {
   try {
     // Validation
@@ -37,7 +37,7 @@ exports.createRoom = async ({ roomId, users, isGroup = false, groupName = null, 
   }
 };
 
-// Room fetch karo
+// Room fetch
 exports.getRoom = async (roomId) => {
   try {
     if (!roomId) {

@@ -1,10 +1,10 @@
-const sendMessageService = require('../../services/sendMessageService');
+const messageService = require('../../services/messageService');
 
 module.exports = (socket) => {
   socket.on('loadMessages', async (roomId) => {
     try {
       // Already existing getMessages use karo
-      const messages = await sendMessageService.getMessages(roomId);
+      const messages = await messageService.getMessages(roomId);
 
       // Client ko messages bhej
       socket.emit('messagesLoaded', {

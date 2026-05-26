@@ -17,8 +17,25 @@ const messageSchema = new mongoose.Schema({
   },
   text: {
     type: String,
-    required: true
+    trim: true
   },
+  files: [
+    {
+      url: {
+        type: String,
+        required: true,
+      },
+      name: {
+        type: String,
+      },
+      type: {
+        type: String,
+      },
+      size: {
+        type: Number,
+      },
+    }
+  ],
   time: {
     type: Date,
     default: Date.now
