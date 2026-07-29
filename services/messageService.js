@@ -1,6 +1,7 @@
 // server/services/sendMessageService.js
 
 const Message = require('../models/Message');
+const Chat = require('../models/Chats');
 const rooms = require('../store/rooms');
 const users = require('../store/users');
 
@@ -9,7 +10,6 @@ const path = require('path');
 
 exports.sendMessage = async ({ userId, message, roomId, files }) => {
   try {
-    // Validation
     if ((!message || !message.trim()) && (!files || files.length === 0)) {
       throw new Error('Message cannot be empty');
     }
@@ -18,13 +18,11 @@ exports.sendMessage = async ({ userId, message, roomId, files }) => {
       throw new Error('UserId and RoomId are required');
     }
 
-    // User check
     const user = users.get(userId);
     if (!user) {
       throw new Error('User not found');
     }
 
-    // DB mein save karo
     const savedMessage = await Message.create({
       roomId: roomId,
       userId: userId,
@@ -35,15 +33,18 @@ exports.sendMessage = async ({ userId, message, roomId, files }) => {
       createdAt: new Date()
     });
 
-    // Memory store mein push karo (optional)
-    // room.messages.push(savedMessage);
+    // FIX: Chat ka lastMessage update karo taaki getUsers pe
+    // populate('lastMessage') sahi data return kare
+    await Chat.findOneAndUpdate(
+      { roomId },
+      { lastMessage: savedMessage._id }
+    );
 
-    // Return saved message
     return savedMessage;
 
   } catch (err) {
     console.error('sendMessageService error:', err);
-    throw err; // Handler ko error bhej
+    throw err;
   }
 };
 
@@ -90,20 +91,17 @@ exports.editMessage = async (messageId, newText, newFiles = []) => {
 
     let updateData = { updatedAt: new Date() };
 
-    // Agar newText aa raha hai to text update karo
     if (newText && newText.trim()) {
       updateData.text = newText.trim();
     }
 
-    // Agar newFiles aa raha hai to files update karo
     if (newFiles && newFiles.length > 0) {
-      // Pehle purane files delete karo
       if (message.files && message.files.length > 0) {
         message.files.forEach((file) => {
           try {
             const fileName = file.url.split('/').pop();
             const filePath = path.join(process.cwd(), 'uploads/rooms', fileName);
-            
+
             console.log('[EDIT] Removing old file:', filePath);
 
             if (fs.existsSync(filePath)) {
@@ -115,11 +113,10 @@ exports.editMessage = async (messageId, newText, newFiles = []) => {
           }
         });
       }
-      
+
       updateData.files = newFiles;
     }
 
-    // Update message in DB
     const updatedMessage = await Message.findByIdAndUpdate(
       messageId,
       updateData,

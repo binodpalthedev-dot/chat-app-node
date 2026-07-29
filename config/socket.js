@@ -4,7 +4,7 @@ const socketHandler = require('../socket');
 module.exports = (server) => {
   const io = new Server(server, {
     cors: {
-      origin: "*",
+      origin: "https://automaker-caramel-dancing.ngrok-free.dev",
     }
   });
 

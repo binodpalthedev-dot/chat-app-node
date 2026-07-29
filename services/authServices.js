@@ -46,6 +46,7 @@ exports.login = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Logged In Successful!",
+            token:token,
             userData: user
         });
 

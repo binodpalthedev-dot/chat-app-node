@@ -1,10 +1,11 @@
 // server/services/userServices.js
-const User = require("../models/Users")
+const User = require("../models/Users");
+const Chat = require("../models/Chats");
 
 exports.addUser = async (req, res) => {
     try {
         const { username, email, password } = req.body;
-        await User.create({username, email, password });
+        await User.create({ username, email, password });
         return res.status(200).json({
             success: true,
             message: "User has been added"
@@ -19,11 +20,49 @@ exports.addUser = async (req, res) => {
 
 exports.getUsers = async (req, res) => {
     try {
-        const userList = await User.find().sort({createdAt: -1});
+        const loggedInUserId = req.user.id || req.user._id;
+
+        // saare users fetch karo (logged in user ko chhodke)
+        const userList = await User.find({ _id: { $ne: loggedInUserId } })
+            .sort({ createdAt: -1 })
+            .lean();
+
+        // logged in user ke saare chats fetch karo with lastMessage populated
+        const chats = await Chat.find({ users: loggedInUserId })
+            .populate('lastMessage')
+            .lean();
+
+        // roomId → lastMessage ka map banao for O(1) lookup
+        const lastMessageMap = {};
+        chats.forEach((chat) => {
+            if (chat.lastMessage) {
+                lastMessageMap[chat.roomId] = chat.lastMessage;
+            }
+        });
+
+        // har user ke saath unka lastMessage attach karo
+        const usersWithLastMessage = userList.map((u) => {
+            const roomId = [loggedInUserId.toString(), u._id.toString()]
+                .sort()
+                .join('_');
+
+            return {
+                ...u,
+                lastMessage: lastMessageMap[roomId] || null,
+            };
+        });
+
+        // lastMessage time ke basis pe sort karo (recent chat pehle)
+        usersWithLastMessage.sort((a, b) => {
+            const timeA = a.lastMessage?.time ? new Date(a.lastMessage.time) : new Date(0);
+            const timeB = b.lastMessage?.time ? new Date(b.lastMessage.time) : new Date(0);
+            return timeB - timeA;
+        });
+
         return res.status(200).json({
             success: true,
             message: "User has been fetched!",
-            data: userList
+            data: usersWithLastMessage
         })
     } catch (error) {
         return res.status(500).json({

@@ -15,6 +15,7 @@ const deleteMessage = require('./handlers/deleteMessage');
 const editMessage = require('./handlers/editMessage');
 
 module.exports = (io) => {
+  console.log("test")
   io.on('connection', (socket) => {
     registerUser(io,socket);
     joinRoom(io, socket);
